@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>지출 내역</title>
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #f9f9f9;
+      padding: 2rem;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 2rem;
+      font-size: 1.8rem;
+      color: #333;
+    }
+
+    table {
+      width: 90%;
+      margin: 0 auto;
+      border-collapse: collapse;
+      background-color: #fff;
+      box-shadow: 0 0 10px rgba(0,0,0,0.05);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 0.8rem;
+      text-align: center;
+      border-bottom: 1px solid #eee;
+    }
+
+    th {
+      background-color: #f0f0f0;
+    }
+
+    .delete-btn {
+      padding: 0.4rem 0.8rem;
+      border: none;
+      background-color: #ff7b7b;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .delete-btn:hover {
+      background-color: #e05555;
+    }
+  </style>
+</head>
+<body>
+  <h2>💸 전체 지출 내역</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>사용자</th>
+        <th>일자</th>
+        <th>금액</th>
+        <th>사용처</th>
+        <th>출처</th>
+        <th>삭제</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="e : ${expenses}">
+        <td th:text="${e.id}"></td>
+        <td th:text="${e.user.username}"></td>
+        <td th:text="${e.expenseDate}"></td>
+        <td th:text="${e.amount}"></td>
+        <td th:text="${e.store}"></td>
+        <td th:text="${e.source}"></td>
+        <td>
+          <form th:action="@{/admin/deleteExpense}" method="post" style="display:inline;">
+            <input type="hidden" name="id" th:value="${e.id}" />
+            <button type="submit" class="delete-btn" onclick="return confirm('정말 삭제하시겠습니까?')">삭제</button>
+          </form>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</body>
+</html>

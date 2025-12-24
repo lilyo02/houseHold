@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>가계부 메인페이지</title>
+
+  <!-- FullCalendar CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet" />
+
+  <!-- FullCalendar JS -->
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: #f9f9f9;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .title {
+      font-size: 1.8rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .btn {
+      background: white;
+      border: 1px solid #ccc;
+      border-radius: 12px;
+      padding: 6px 12px;
+      text-decoration: none;
+      color: #333;
+      font-weight: 500;
+      box-shadow: 2px 2px 6px rgba(0,0,0,0.05);
+      transition: all 0.2s ease;
+    }
+    .fc {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+    .fc-toolbar-title {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #333;
+    }
+    .fc-button {
+      background-color: #333 !important;
+      border: none !important;
+      border-radius: 6px !important;
+    }
+    .fc-button-primary {
+      background-color: #555 !important;
+    }
+    .plus-button {
+      position: absolute;
+      bottom: 30px;
+      right: 30px;
+      background-color: #333;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      font-size: 2rem;
+      cursor: pointer;
+      z-index: 1000;
+    }
+    #calendar {
+      max-width: 900px;
+      margin: 40px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+    }
+    .fc-daygrid-day-number {
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="title">
+        <span>📅</span>
+        <span>가계부</span>
+      </div>
+      <div class="buttons">
+        <a href="/mypage" class="btn">👤 마이페이지</a>
+        <a href="/logout" class="btn">🚪 로그아웃</a>
+      </div>
+    </div>
+
+    <div id="calendar"></div>
+    <button class="plus-button" onclick="openUpload()">+</button>
+  </div>
+
+  <script>
+    function openUpload() {
+      window.location.href = "/upload";
+    }
+  </script>
+
+  <script type="text/javascript" th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', function () {
+      var calendarEl = document.getElementById('calendar');
+      var summaryMap = {};
+
+      var calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'dayGridMonth',
+        headerToolbar: {
+          left: 'prev,next',
+          center: 'title',
+          right: 'today'
+        },
+        fixedWeekCount: false,
+
+        dateClick: function(info) {
+          const dateStr = info.dateStr;
+
+          fetch('/api/expenses-by-date?date=' + dateStr)
+            .then(res => res.json())
+            .then(data => {
+              const list = document.getElementById('expenseList');
+              list.innerHTML = '';
+
+              let totalDeposit = 0;
+              let totalWithdrawal = 0;
+
+              data.forEach(item => {
+                const li = document.createElement('li');
+                li.style.display = 'flex';
+                li.style.justifyContent = 'space-between';
+                li.style.alignItems = 'center';
+                li.style.marginBottom = '8px';
+
+                const amount = item.type === '입금'
+                  ? '+' + (item.deposit || 0).toLocaleString()
+                  : '-' + (item.amount || 0).toLocaleString();
+                const color = item.type === '입금' ? 'blue' : 'black';
+
+                const textSpan = document.createElement('span');
+                textSpan.textContent = `${item.store} ${amount}원`;
+                textSpan.style.color = color;
+                textSpan.style.flex = '1';
+                textSpan.style.paddingRight = '12px';
+
+                const editBtn = document.createElement('button');
+                editBtn.textContent = '수정';
+                editBtn.style.marginRight = '5px';
+                editBtn.onclick = () => location.href = '/expenses/edit/' + item.id;
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.textContent = '삭제';
+                deleteBtn.onclick = () => {
+                  if (confirm('정말 삭제하시겠습니까?')) {
+                    fetch('/expenses/delete/' + item.id, { method: 'DELETE' })
+                      .then(res => res.text())
+                      .then(result => {
+                        if (result === 'success') {
+                          window.location.reload();
+                        } else {
+                          alert('삭제 실패');
+                        }
+                      });
+                  }
+                };
+
+                li.appendChild(textSpan);
+                li.appendChild(editBtn);
+                li.appendChild(deleteBtn);
+                list.appendChild(li);
+
+                if (item.type === '입금') totalDeposit += item.deposit || 0;
+                else totalWithdrawal += item.amount || 0;
+              });
+
+              document.getElementById('modalDate').innerText =
+                `📅 ${dateStr} - 총 입금 +${totalDeposit.toLocaleString()}원 / 출금 -${totalWithdrawal.toLocaleString()}원`;
+
+              document.getElementById('expenseModal').style.display = 'block';
+            });
+        },
+
+        dayCellContent: function(info) {
+          const day = info.date.toLocaleDateString('sv-SE');
+          const summary = summaryMap[day];
+
+          if (summary) {
+            const withdrawal = summary.totalWithdrawal ?? 0;
+            const balance = summary.latestBalance ?? 0;
+
+            return {
+              html: `
+                <div style="text-align: right;">${info.dayNumberText}</div>
+                <div style="text-align: left;">
+                  💸 ${withdrawal.toLocaleString()}원<br/>
+                  💰 ${balance.toLocaleString()}원
+                </div>`
+            };
+          }
+          return { html: info.dayNumberText };
+        }
+      });
+
+      calendar.render();
+
+      fetch('/api/summary')
+        .then(res => res.json())
+        .then(data => {
+          data.forEach(item => {
+            if (item.date) {
+              const dateStr = item.date;
+              summaryMap[dateStr] = item;
+            }
+          });
+          calendar.render();
+        });
+    });
+  </script>
+
+  <div id="expenseModal" style="display:none; position:fixed; top:20%; left:50%; transform:translateX(-50%); background:white; padding:20px; border-radius:10px; box-shadow:0 4px 10px rgba(0,0,0,0.2); z-index:2000;">
+    <h3 id="modalDate">내역</h3>
+    <ul id="expenseList"></ul>
+    <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem;">
+      <button onclick="closeModal()" style="padding: 6px 12px; border: 1px solid #ccc; border-radius: 8px; background: #f2f2f2; cursor: pointer;">close</button>
+    </div>
+  </div>
+
+  <script>
+    function closeModal() {
+      document.getElementById('expenseModal').style.display = 'none';
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>파일 업로드</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background-color: #f7f7f7;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .upload-box {
+      background: white;
+      padding: 2.5rem;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.06);
+      text-align: center;
+      width: 420px;
+    }
+
+    h2 {
+      margin-top: 2.5rem;
+      margin-bottom: 1.2rem;
+    }
+
+	input[type="text"],
+	input[type="number"],
+	input[type="date"],
+	select {
+	  width: 90%;
+	  padding: 10px;
+	  margin-top: 0.8rem;
+	  margin-bottom: 0.8rem;
+	  border-radius: 6px;
+	  border: 1px solid #ccc;
+	  font-family: inherit;
+	  font-size: 1rem;
+	  box-sizing: border-box;
+	  display: block;
+	  margin-left: auto;
+	  margin-right: auto;
+
+	}
+
+
+    button {
+		width: 90%;
+		margin: 0 auto;
+      margin-top: 1rem;
+      padding: 0.8rem 2rem;
+      background-color: #333;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .extracted-text {
+      margin-top: 2rem;
+      text-align: left;
+      background: #f1f1f1;
+      padding: 1rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+    }
+	
+  </style>
+</head>
+
+<body>
+  <div class="upload-box">
+    <h2>파일 업로드</h2>
+    <form th:action="@{/upload}" method="post" enctype="multipart/form-data">
+      <input type="file" name="file" required><br>
+      <button type="submit">업로드</button>
+    </form>
+
+    <p th:text="${message}" style="margin-top: 1rem;"></p>
+
+    <div th:if="${extractedText}" class="extracted-text">
+      <h3>📄 추출된 텍스트</h3>
+      <pre th:text="${extractedText}"></pre>
+    </div>
+
+	<h2>수동 입력</h2>
+
+	<form action="/manual" method="post">
+	  <div>
+	    <label><input type="radio" name="type" value="출금" checked onchange="toggleType()"> 출금</label>
+	    <label><input type="radio" name="type" value="입금" onchange="toggleType()"> 입금</label>
+	  </div>
+
+	  <input type="text" id="storeInput" name="store" placeholder="사용처" required>
+	  <input type="number" name="amount" placeholder="금액" required>
+
+	  <!-- 카테고리: 출금일 때만 표시 -->
+	  <select id="categorySelect" name="category">
+	    <option value="">카테고리 선택</option>
+	    <option value="식비">식비</option>
+	    <option value="교통">교통</option>
+	    <option value="의료">의료</option>
+	    <option value="취미">취미</option>
+		<option value="고정">고정</option>
+		<option value="기타">기타</option>
+	  </select>
+
+	  <input type="date" name="date" required>
+
+	  <button type="submit">저장</button>
+	</form>
+	
+	<script>
+	  function toggleType() {
+	    const type = document.querySelector('input[name="type"]:checked').value;
+	    const storeInput = document.getElementById('storeInput');
+	    const categorySelect = document.getElementById('categorySelect');
+
+	    if (type === '입금') {
+	      storeInput.placeholder = "입금처";
+	      categorySelect.style.display = "none";
+	    } else {
+	      storeInput.placeholder = "사용처";
+	      categorySelect.style.display = "block";
+	    }
+	  }
+	  window.onload = toggleType;
+	</script>
+
+  </div>
+</body>
+</html>

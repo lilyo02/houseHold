@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>거래 수정</title>
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: #f9f9f9;
+      margin: 0;
+      padding: 2rem;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      margin-bottom: 1.5rem;
+      text-align: center;
+      color: #333;
+    }
+
+    label {
+      display: block;
+      margin-top: 1rem;
+      font-weight: bold;
+      color: #444;
+    }
+
+	input, select {
+	  width: 100%;
+	  padding: 10px;
+	  margin-top: 0.4rem;
+	  border: 1px solid #ccc;
+	  border-radius: 8px;
+	  font-size: 1rem;
+	  box-sizing: border-box;
+	}
+
+    button {
+      margin-top: 2rem;
+      width: 100%;
+      padding: 12px;
+      font-size: 1rem;
+      background: #333;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    button:hover {
+      background: #555;
+    }
+
+    .back-link {
+      display: block;
+      margin-top: 1rem;
+      text-align: center;
+      color: #673ab7;
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>거래 수정</h2>
+
+	<form th:action="@{'/expenses/edit/' + ${expense.id}}" method="post">
+      <label>날짜:
+        <input type="date" name="expenseDate" th:value="${expense.expenseDate}" required />
+      </label>
+
+      <label>시간:
+        <input type="datetime-local"
+               name="dateTime"
+               th:value="${#temporals.format(expense.dateTime, 'yyyy-MM-dd''T''HH:mm')}" />
+      </label>
+
+      <label>사용처:
+        <input type="text" name="store" th:value="${expense.store}" required />
+      </label>
+
+      <label>출금액:
+        <input type="number" name="amount" th:value="${expense.amount}" />
+      </label>
+
+      <label>입금액:
+        <input type="number" name="deposit" th:value="${expense.deposit}" />
+      </label>
+
+      <label>카테고리:
+        <select name="category">
+          <option th:value="식비" th:selected="${expense.category == '식비'}">식비</option>
+          <option th:value="교통" th:selected="${expense.category == '교통'}">교통</option>
+          <option th:value="의료" th:selected="${expense.category == '의료'}">의료</option>
+		  <option th:value="취미" th:selected="${expense.category == '취미'}">취미</option>
+		  <option th:value="고정" th:selected="${expense.category == '고정'}">고정</option>
+          <option th:value="기타" th:selected="${expense.category == '기타'}">기타</option>
+        </select>
+      </label>
+
+      <label>메모:
+        <input type="text" name="memo" th:value="${expense.memo}" />
+      </label>
+
+      <button type="submit">저장</button>
+    </form>
+
+    <a class="back-link" th:href="@{/main}">← 돌아가기</a>
+  </div>
+</body>
+</html>

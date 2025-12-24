@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>사용자 목록</title>
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #f9f9f9;
+      padding: 2rem;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 2rem;
+      font-size: 1.8rem;
+      color: #333;
+    }
+
+    table {
+      width: 80%;
+      margin: 0 auto;
+      border-collapse: collapse;
+      background-color: #fff;
+      box-shadow: 0 0 10px rgba(0,0,0,0.05);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    th {
+      background-color: #f0f0f0;
+      padding: 1rem;
+      text-align: center;
+      font-weight: bold;
+      border-bottom: 1px solid #ddd;
+    }
+
+    td {
+      padding: 1rem;
+      text-align: center;
+      border-bottom: 1px solid #eee;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .delete-btn {
+      padding: 0.4rem 0.8rem;
+      border: none;
+      background-color: #ff7b7b;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .delete-btn:hover {
+      background-color: #e05555;
+    }
+  </style>
+
+</head>
+<body>
+  <h2>👥 전체 사용자 목록</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>사용자명</th>
+        <th>권한</th>
+		<th>관리</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="u : ${users}">
+        <td th:text="${u.id}">1</td>
+        <td th:text="${u.username}">user1</td>
+        <td th:text="${u.role}">USER</td>
+		
+		<td>
+		  <form th:action="@{/admin/deleteUser}" method="post" style="display:inline;" 
+		        onsubmit="return confirm('정말 삭제하시겠습니까? 해당 사용자의 지출 내역도 함께 삭제됩니다.')">
+		    <input type="hidden" name="id" th:value="${u.id}" />
+		    <button type="submit" class="delete-btn">삭제</button>
+		  </form>
+		</td>
+      </tr>
+    </tbody>
+  </table>
+</body>
+</html>

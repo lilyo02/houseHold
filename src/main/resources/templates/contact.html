@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>문의하기</title>
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #f9f9f9;
+      padding: 2rem;
+    }
+	.container {
+	      max-width: 700px;
+	      margin: 0 auto;
+	      padding: 2rem;
+	    }
+		
+	.header {
+	      display: flex;
+	      justify-content: space-between;
+	      align-items: center;
+	      margin-bottom: 1rem;
+	    }
+
+	    .title {
+	      font-size: 1.8rem;
+	      font-weight: bold;
+	      display: flex;
+	      align-items: center;
+	      gap: 0.5rem;
+	    }
+
+		.contact-box {
+		  max-width: 100%; /* 전체 컨테이너 안에서 꽉 차게 */
+		  background-color: #fff;
+		  border-radius: 12px;
+		  padding: 2rem;
+		  box-shadow: 0 0 10px rgba(0,0,0,0.05);
+		}
+
+    .contact-box h2 {
+      margin-bottom: 1.5rem;
+    }
+	
+	textarea {
+	  resize: none;
+	}
+
+    input, textarea {
+      width: 100%;
+      padding: 0.6rem;
+      margin-bottom: 1rem;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+    }
+
+	.buttons {
+	      display: flex;
+	      gap: 0.5rem;
+	    }
+
+	    .btn {
+	      background: white;
+	      border: 1px solid #ccc;
+	      border-radius: 12px;
+	      padding: 6px 12px;
+	      text-decoration: none;
+	      color: #333;
+	      font-weight: 500;
+	      box-shadow: 2px 2px 6px rgba(0,0,0,0.05);
+	      transition: all 0.2s ease;
+		  cursor: pointer;
+	    }
+
+	    .btn:hover {
+	      background: #f0f0f0;
+	    }
+  </style>
+</head>
+<body>
+	<div class="container">
+	<div class="header">
+	      <div class="title">
+	        <span>📬</span>
+	        <span>문의하기</span>
+	      </div>
+	      <div class="buttons">
+	        <a href="/main" class="btn">🏠 메인으로</a>
+	      </div>
+	    </div>
+		
+  <div class="contact-box">
+    <form th:action="@{/contact}" method="post">
+      <input type="text" name="title" placeholder="제목" required />
+      <textarea name="content" placeholder="문의 내용을 입력하세요" rows="6" required></textarea>
+      <button type="submit">제출</button>
+    </form>
+  </div>
+  </div>
+</body>
+</html>

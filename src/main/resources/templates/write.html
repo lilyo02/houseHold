@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>지출 등록</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f7f7f7;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .form-box {
+            background-color: #fff;
+            padding: 2rem;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 360px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.03);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-weight: normal;
+            color: #111;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.6rem;
+            margin-bottom: 1.2rem;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background-color: #fafafa;
+            font-size: 0.9rem;
+        }
+
+        button {
+            width: 100%;
+            padding: 0.6rem;
+            background-color: #333;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        button:hover {
+            background-color: #222;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-box">
+        <h2>지출 등록</h2>
+        <form action="/expenses" method="post">
+            <label>날짜</label>
+            <input type="date" name="expenseDate" required>
+
+            <label>금액</label>
+            <input type="number" name="amount" required>
+
+            <label>카테고리</label>
+            <select name="category">
+                <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}">카테고리</option>
+            </select>
+
+            <label>상호명</label>
+            <input type="text" name="merchant">
+
+            <label>메모</label>
+            <input type="text" name="memo">
+
+            <button type="submit">등록</button>
+        </form>
+    </div>
+</body>
+</html>
