@@ -15,21 +15,29 @@ import com.bu.entity.User;
 
 public interface RepoExpense extends JpaRepository<Expense, Long> {
 	@Query(value = """
-			SELECT 
-			e1.expense_date,
-			SUM(e1.amount) AS total_spending,
-			(
-			SELECT e2.balance
-			FROM expense e2
-			WHERE e2.expense_date = e1.expense_date AND e2.user_id = :userId
-			ORDER BY e2.date_time DESC
-			LIMIT 1
-			) AS last_balance
-			FROM expense e1
-			WHERE e1.type = '출금' AND e1.user_id = :userId
-			GROUP BY e1.expense_date
-			ORDER BY e1.expense_date
-			""", nativeQuery = true)
+        SELECT 
+        e1.expense_date,
+
+        SUM(
+            CASE 
+                WHEN e1.type = '출금' THEN e1.amount 
+                ELSE 0 
+            END
+        ) AS total_withdrawal,
+
+        SUM(
+            CASE 
+                WHEN e1.type = '입금' THEN e1.deposit 
+                ELSE 0 
+            END
+        ) AS total_deposit
+
+        FROM expense e1
+        WHERE e1.user_id = :userId
+
+        GROUP BY e1.expense_date
+        ORDER BY e1.expense_date
+        """, nativeQuery = true)
 	List<Object[]> getDailySummaryByUserId(@Param("userId") Long userId);
 
     Optional<Expense> findTopByOrderByDateTimeDesc();

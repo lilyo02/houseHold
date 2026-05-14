@@ -206,14 +206,14 @@
 
           if (summary) {
             const withdrawal = summary.totalWithdrawal ?? 0;
-            const balance = summary.latestBalance ?? 0;
+            const deposit = summary.totalDeposit ?? 0;
 
             return {
               html: `
                 <div style="text-align: right;">${info.dayNumberText}</div>
                 <div style="text-align: left;">
-                  💸 ${withdrawal.toLocaleString()}원<br/>
-                  💰 ${balance.toLocaleString()}원
+                  💸 -${withdrawal.toLocaleString()}원<br/>
+                  💰 +${deposit.toLocaleString()}원
                 </div>`
             };
           }

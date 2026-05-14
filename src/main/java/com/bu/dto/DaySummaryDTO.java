@@ -5,13 +5,13 @@ import java.time.LocalDate;
 public class DaySummaryDTO {
 	private LocalDate date;
 	private int totalWithdrawal;
-	private int latestBalance;
+	private int totalDeposit;
 	
-	public DaySummaryDTO(LocalDate date, int totalWithdrawal, int latestBalance) {
+	public DaySummaryDTO(LocalDate date, int totalWithdrawal, int totalDeposit) {
 		super();
 		this.date = date;
 		this.totalWithdrawal = totalWithdrawal;
-		this.latestBalance = latestBalance;
+		this.totalDeposit= totalDeposit;
 	}
 
 	public LocalDate getDate() {
@@ -30,12 +30,12 @@ public class DaySummaryDTO {
 		this.totalWithdrawal = totalWithdrawal;
 	}
 
-	public int getLatestBalance() {
-		return latestBalance;
+	public int getTotalDeposit() {
+		return totalDeposit;
 	}
 
-	public void setLatestBalance(int latestBalance) {
-		this.latestBalance = latestBalance;
+	public void setTotalDeposit(int totalDeposit) {
+		this.totalDeposit = totalDeposit;
 	}
 
 }
